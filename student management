@@ -1,0 +1,87 @@
+import json
+import os
+
+FILE = "students.json"
+
+class Student:
+    def __init__(self, sid, name, grade):
+        self.sid = sid
+        self.name = name
+        self.grade = grade
+
+    def to_dict(self):
+        return {"id": self.sid, "name": self.name, "grade": self.grade}
+
+
+class StudentManager:
+    def __init__(self):
+        self.students = {}
+        self.load()
+
+    def load(self):
+        if os.path.exists(FILE):
+            with open(FILE, "r") as f:
+                data = json.load(f)
+                for s in data:
+                    self.students[s["id"]] = Student(s["id"], s["name"], s["grade"])
+
+    def save(self):
+        with open(FILE, "w") as f:
+            json.dump([s.to_dict() for s in self.students.values()], f, indent=4)
+
+    def add_student(self):
+        sid = input("Enter ID: ")
+        if sid in self.students:
+            print("❌ ID already exists!")
+            return
+        name = input("Enter Name: ")
+        grade = input("Enter Grade: ")
+        self.students[sid] = Student(sid, name, grade)
+        self.save()
+        print("✅ Student added!")
+
+    def update_student(self):
+        sid = input("Enter ID to update: ")
+        if sid not in self.students:
+            print("❌ Not found!")
+            return
+        name = input("New Name: ")
+        grade = input("New Grade: ")
+        self.students[sid] = Student(sid, name, grade)
+        self.save()
+        print("✅ Updated!")
+
+    def delete_student(self):
+        sid = input("Enter ID to delete: ")
+        if sid in self.students:
+            del self.students[sid]
+            self.save()
+            print("✅ Deleted!")
+        else:
+            print("❌ Not found!")
+
+    def list_students(self):
+        print("\n--- Student List ---")
+        for s in self.students.values():
+            print(f"ID: {s.sid} | Name: {s.name} | Grade: {s.grade}")
+
+
+def main():
+    sm = StudentManager()
+    while True:
+        print("\n1.Add 2.Update 3.Delete 4.List 5.Exit")
+        choice = input("Choice: ")
+
+        if choice == "1":
+            sm.add_student()
+        elif choice == "2":
+            sm.update_student()
+        elif choice == "3":
+            sm.delete_student()
+        elif choice == "4":
+            sm.list_students()
+        elif choice == "5":
+            break
+
+if __name__ == "__main__":
+    main()
